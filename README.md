@@ -2,7 +2,9 @@
 
 Ask questions about any PDF. LinkRAG combines vector RAG with **Open Knowledge Format (OKF)** linked notes, so it finds related pages that plain RAG misses.
 
-> Work in progress. The backend (steps 1 to 4) is done; the React frontend is next.
+> Work in progress: backend and React UI done; graph view and evaluation next.
+
+![Compare screen: hybrid finds page 7 that plain RAG missed](docs/compare.png)
 
 ## Why
 
@@ -59,7 +61,7 @@ OpenRouter free models allow 50 requests a day (without buying credits) and 20 a
 - answers are cached; asking again costs nothing
 - with no key, or when the limit is reached, the app shows the retrieved passages with a notice
 
-## Run the backend
+## Run it
 
 ```powershell
 cd backend
@@ -75,6 +77,22 @@ python -m pytest -q           # tests never call OpenRouter
 ```
 
 The first run downloads the embedding model (about 130 MB).
+
+Then, in a second terminal, start the web app:
+
+```powershell
+cd frontend
+npm install
+npm run dev                   # open http://localhost:5173
+```
+
+The web app has three screens:
+
+- **Library:** drag and drop a PDF, watch it process, delete it
+- **Ask:** chat with a RAG / OKF / Hybrid switch; answers cite pages, and "Why these pages" shows the reason for each one
+- **Compare:** one question, three columns, with pages only hybrid found highlighted
+
+A meter in the header shows how many of today's 50 free AI answers are used.
 
 ### Scripts
 
@@ -101,7 +119,7 @@ The first run downloads the embedding model (about 130 MB).
 
 ## Stack
 
-Python, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models. React frontend coming next.
+Python, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models. React 18 + Vite + React Router.
 
 ## Limitations
 
@@ -114,6 +132,6 @@ Python, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models. React
 2. [x] OKF bundle builder: notes, frontmatter, auto-links
 3. [x] OKF + RAG retrieval and answers via OpenRouter
 4. [x] FastAPI endpoints and tests
-5. [ ] React UI: upload, ask, compare
+5. [x] React UI: upload, ask, compare
 6. [ ] Knowledge graph view and OKF export button
 7. [ ] Evaluation and demo

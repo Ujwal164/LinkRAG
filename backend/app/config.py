@@ -9,7 +9,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BACKEND_DIR / ".env")
 
 # Where uploaded PDFs and their indexes are stored (one folder per document).
-DATA_DIR = BACKEND_DIR / "data"
+DATA_DIR = Path(os.getenv("LINKRAG_DATA_DIR") or BACKEND_DIR / "data")
 
 # Local embedding model (free, runs on CPU, ~130 MB download on first use).
 EMBED_MODEL = "BAAI/bge-small-en-v1.5"
