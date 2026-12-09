@@ -13,3 +13,6 @@ backend/data/
 # Frontend
 node_modules/
 dist/
+
+# Tests
+.pytest_cache/
