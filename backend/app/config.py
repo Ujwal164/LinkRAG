@@ -1,5 +1,6 @@
 """Central settings. Everything tunable lives here so the rest of the code stays clean."""
 
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -19,3 +20,12 @@ CHUNK_OVERLAP = 30
 
 # How many chunks RAG returns per question.
 TOP_K = 5
+
+# How many notes the okf and hybrid modes return per question.
+TOP_NOTES = 4
+
+# OpenRouter (free models only). Set these in backend/.env.
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free").strip()
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+DAILY_FREE_REQUESTS = 50
