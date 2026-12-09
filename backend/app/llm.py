@@ -48,7 +48,7 @@ def answer(doc_folder: Path, question: str, mode: str, passages: list[Passage]) 
                 "X-Title": "LinkRAG",
             },
             json={
-                "model": config.OPENROUTER_MODEL,
+                **_model_fields(),
                 # Instructions go in the user message: some free models (e.g. Gemma on
                 # some providers) reject a separate system message with a 400.
                 "messages": [
@@ -65,15 +65,17 @@ def answer(doc_folder: Path, question: str, mode: str, passages: list[Passage]) 
         return _fallback(_explain_status(response))
 
     try:
-        text = response.json()["choices"][0]["message"]["content"].strip()
+        body = response.json()
+        text = body["choices"][0]["message"]["content"].strip()
     except (KeyError, IndexError, TypeError, ValueError):
         return _fallback("OpenRouter returned an unexpected response. Showing the passages instead.")
     if not text:
         return _fallback("The model returned an empty answer. Showing the passages instead.")
 
+    used_model = body.get("model", config.OPENROUTER_MODEL)
     cache[key] = text
     _write_json(doc_folder / "answers_cache.json", cache)
-    return {"answer": text, "source": "llm", "notice": None}
+    return {"answer": text, "source": "llm", "notice": None, "model": used_model}
 
 
 def requests_used_today() -> int:
@@ -95,11 +97,22 @@ def _explain_status(response: httpx.Response) -> str:
     if code == 401:
         return "OpenRouter rejected the API key (401). Check OPENROUTER_API_KEY in backend/.env."
     if code == 404:
-        return (f"Model '{config.OPENROUTER_MODEL}' is not available (404). "
+        return (f"Model {', '.join(config.OPENROUTER_MODELS)} not available (404). "
                 "Pick a current model ending in :free and set OPENROUTER_MODEL in backend/.env.")
     if code == 429:
-        return "OpenRouter rate limit reached (429). Free limits reset 05:30 IST. Showing the passages instead."
+        detail = _error_message(response)
+        if "per-day" in detail.lower() or "free-models-per-day" in detail.lower():
+            return "Your 50 free requests for today are used up (resets 05:30 IST). Showing the passages instead."
+        return (f"The free model is busy right now (429: {detail}). Try again in a minute, "
+                "or add a backup model to OPENROUTER_MODEL. Showing the passages instead.")
     return f"OpenRouter error {code}: {_error_message(response)}. Showing the passages instead."
+
+
+def _model_fields() -> dict:
+    """One model -> {"model": id}. Several -> {"models": [...]} so OpenRouter falls back in one request."""
+    if len(config.OPENROUTER_MODELS) == 1:
+        return {"model": config.OPENROUTER_MODELS[0]}
+    return {"models": config.OPENROUTER_MODELS}
 
 
 def _error_message(response: httpx.Response) -> str:
@@ -117,7 +130,7 @@ def _fallback(notice: str) -> dict:
 
 def _cache_key(mode: str, question: str, passages: list[Passage]) -> str:
     # Passages are part of the key, so re-processing a document never serves stale answers.
-    raw = json.dumps([config.OPENROUTER_MODEL, mode, question.strip().lower(),
+    raw = json.dumps([config.OPENROUTER_MODELS, mode, question.strip().lower(),
                       [(p.note_id, p.pages, p.text[:80]) for p in passages]])
     return hashlib.sha256(raw.encode()).hexdigest()[:24]
 

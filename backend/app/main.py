@@ -162,7 +162,7 @@ def export_okf(doc_id: str) -> StreamingResponse:
 @app.get("/api/usage")
 def usage() -> dict:
     return {"used": requests_used_today(), "limit": config.DAILY_FREE_REQUESTS,
-            "model": config.OPENROUTER_MODEL, "has_key": bool(config.OPENROUTER_API_KEY)}
+            "model": config.OPENROUTER_MODEL, "models": config.OPENROUTER_MODELS, "has_key": bool(config.OPENROUTER_API_KEY)}
 
 
 # ---------------------------------------------------------------------- helpers

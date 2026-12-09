@@ -26,6 +26,12 @@ TOP_NOTES = 4
 
 # OpenRouter (free models only). Set these in backend/.env.
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
-OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemma-4-31b-it:free").strip()
+# One model, or several separated by commas: OpenRouter tries them in order within
+# a single request, so a busy free model falls back to the next one.
+OPENROUTER_MODELS = [m.strip() for m in os.getenv(
+    "OPENROUTER_MODEL",
+    "google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free",
+).split(",") if m.strip()]
+OPENROUTER_MODEL = OPENROUTER_MODELS[0]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DAILY_FREE_REQUESTS = 50

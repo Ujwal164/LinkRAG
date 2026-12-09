@@ -27,7 +27,8 @@ def run(doc, question: str, mode: str, use_llm: bool) -> None:
         return
     result = answer(doc.folder, question, mode, passages)
     if result["answer"]:
-        print(f"\n[{result['source']}] {result['answer']}")
+        model = f" | {result['model']}" if result.get("model") else ""
+        print(f"\n[{result['source']}{model}] {result['answer']}")
     else:
         print(f"\n[notice] {result['notice']}")
 
