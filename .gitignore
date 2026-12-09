@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Secrets
+.env
+
+# Generated indexes, uploads and PDFs (sample PDF is rebuilt by scripts/make_sample_pdf.py)
+backend/data/
+*.pdf
+
+# Frontend
+node_modules/
+dist/
