@@ -49,9 +49,11 @@ def answer(doc_folder: Path, question: str, mode: str, passages: list[Passage]) 
             },
             json={
                 "model": config.OPENROUTER_MODEL,
+                # Instructions go in the user message: some free models (e.g. Gemma on
+                # some providers) reject a separate system message with a 400.
                 "messages": [
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": f"{_context(passages)}\n\nQuestion: {question}"},
+                    {"role": "user",
+                     "content": f"{SYSTEM_PROMPT}\n\n{_context(passages)}\n\nQuestion: {question}"},
                 ],
             },
             timeout=90,
@@ -97,7 +99,16 @@ def _explain_status(response: httpx.Response) -> str:
                 "Pick a current model ending in :free and set OPENROUTER_MODEL in backend/.env.")
     if code == 429:
         return "OpenRouter rate limit reached (429). Free limits reset 05:30 IST. Showing the passages instead."
-    return f"OpenRouter error {code}. Showing the passages instead."
+    return f"OpenRouter error {code}: {_error_message(response)}. Showing the passages instead."
+
+
+def _error_message(response: httpx.Response) -> str:
+    """OpenRouter puts the reason in {"error": {"message": ...}}; fall back to raw text."""
+    try:
+        message = response.json()["error"]["message"]
+    except (KeyError, TypeError, ValueError):
+        message = response.text
+    return " ".join(str(message).split())[:200] or "no details"
 
 
 def _fallback(notice: str) -> dict:
