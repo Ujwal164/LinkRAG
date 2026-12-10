@@ -40,8 +40,11 @@ export const api = {
     form.append("file", file);
     return request("/api/documents", { method: "POST", body: form });
   },
-  ask: (docId, question, mode) => request("/api/ask", json({ doc_id: docId, question, mode })),
+  ask: (docId, question, mode, useLlm = true) =>
+    request("/api/ask", json({ doc_id: docId, question, mode, use_llm: useLlm })),
   compare: (docId, question) => request("/api/compare", json({ doc_id: docId, question })),
+  graph: (id) => request(`/api/documents/${id}/graph`),
+  note: (id, noteId) => request(`/api/documents/${id}/notes/${noteId}`),
   usage: () => request("/api/usage"),
   exportUrl: (id) => `${BASE}/api/documents/${id}/okf.zip`,
 };

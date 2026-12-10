@@ -5,6 +5,7 @@ import { api } from "./api.js";
 import Header from "./components/Header.jsx";
 import Ask from "./pages/Ask.jsx";
 import Compare from "./pages/Compare.jsx";
+import Graph from "./pages/Graph.jsx";
 import Library from "./pages/Library.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/" element={<Library />} />
           <Route path="/doc/:id/ask" element={<Ask onAnswered={refreshUsage} />} />
           <Route path="/doc/:id/compare" element={<Compare onAnswered={refreshUsage} />} />
+          <Route path="/doc/:id/graph" element={<Graph />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

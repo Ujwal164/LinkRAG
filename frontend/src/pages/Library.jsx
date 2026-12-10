@@ -110,6 +110,7 @@ export default function Library() {
                   <>
                     <Link className="button" to={`/doc/${doc.id}/ask`}>Ask</Link>
                     <Link className="button button-ghost" to={`/doc/${doc.id}/compare`}>Compare</Link>
+                    <Link className="button button-ghost" to={`/doc/${doc.id}/graph`}>Graph</Link>
                   </>
                 )}
                 <button className="button button-ghost button-danger" onClick={() => remove(doc)} aria-label={`Delete ${doc.title}`}>
