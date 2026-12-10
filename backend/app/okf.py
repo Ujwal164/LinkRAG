@@ -24,13 +24,22 @@ import yaml
 from .embedder import embed
 from .pdf_reader import Page
 
-REF = re.compile(r"\b(section|sec\.|page|p\.)\s*(\d{1,3})\b", re.I)
+# "see Section 5.2.2", "Sections 4.1 and 4.2", "page 12", "Appendix A".
+# Skips "Section 3 of SP 800-53", which points to another document.
+_NUM = r"\d{1,3}(?:\.\d{1,3})*"
+REF = re.compile(
+    rf"\b(?:(?:page|p\.)\s*(?P<page>\d{{1,3}})\b"
+    rf"|(?:sections?|sec\.)\s*(?P<sections>(?>{_NUM}(?:(?:\s*,\s*(?:and\s+|or\s+)?|\s+and\s+|\s+or\s+){_NUM})*))"
+    rf"|appendix\s+(?P<appendix>(?-i:[A-Z]))\b)"
+    r"(?!\s+of\s+(?!this|the))", re.I)
+NUMBER = re.compile(_NUM)
 ENTITY = re.compile(r"\b[A-Z]{1,3}-\d{1,3}\b")
-SECTION_NUMBER = re.compile(r"^\s*(\d{1,3})[.)]?\s")
+SECTION_NUMBER = re.compile(r"^\s*(?:appendix\s+([A-Z])\b\W*|(\d{1,3}(?:\.\d{1,3})*)[.)]?\s)", re.I)
 WORD = re.compile(r"[a-z][a-z-]{2,}")
 
 SIMILARITY_MIN = 0.75  # rule C threshold
 SIMILARITY_MAX_LINKS = 3  # rule C: at most this many meaning-links per note
+COMMON_CODE_SHARE = 0.25  # rule B: a code in more notes than this connects nothing in particular
 
 STOPWORDS = set("""
 the and for are but not you your with this that from have has was were will can
@@ -49,7 +58,7 @@ class Note:
     title: str
     pages: list[int]
     text: str
-    number: int | None = None  # "6. Error Codes" -> 6, used to resolve "see Section 6"
+    number: str | None = None  # "6. Error Codes" -> "6", used to resolve "see Section 6"
     summary: str = ""
     keywords: list[str] = field(default_factory=list)
     related: list[dict] = field(default_factory=list)  # [{id, weight, reasons}]
@@ -101,9 +110,6 @@ class OkfBundle:
 
     def neighbours(self, note_id: str) -> list[dict]:
         return self.by_id[note_id].related
-
-    def note_for_page(self, page: int) -> Note | None:
-        return next((n for n in self.notes if page in n.pages), None)
 
     # ------------------------------------------------------------------ disk
     def save(self, folder: Path, doc_title: str) -> None:
@@ -173,7 +179,7 @@ def _split_sections(pages: list[Page]) -> list[Note]:
     for n in notes:
         n.text = _clean(n.text)
         match = SECTION_NUMBER.match(n.title)
-        n.number = int(match.group(1)) if match else None
+        n.number = (match.group(1) or match.group(2)).upper() if match else None
         n.id = _unique(_slug(n.title), used)
     return notes
 
@@ -185,8 +191,8 @@ def _clean(text: str) -> str:
 
 
 def _slug(title: str) -> str:
-    title = SECTION_NUMBER.sub("", title)
-    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    words = SECTION_NUMBER.sub("", title) or title
+    slug = re.sub(r"[^a-z0-9]+", "-", words.lower()).strip("-")
     return slug[:50] or "note"
 
 
@@ -235,21 +241,24 @@ def _link(notes: list[Note], vectors: np.ndarray) -> None:
 
     # A. explicit references
     for a in notes:
-        for kind, num in REF.findall(a.text):
-            num = int(num)
-            if kind.lower().startswith("p"):
-                target = next((n for n in notes if num in n.pages), None)
-                reason = f"{a.id} cites page {num}"
+        for ref in REF.finditer(a.text):
+            if ref["page"]:
+                target = next((n for n in notes if int(ref["page"]) in n.pages), None)
+                cited = [(target, f"page {ref['page']}")]
+            elif ref["appendix"]:
+                cited = [(by_number.get(ref["appendix"]), f"appendix {ref['appendix']}")]
             else:
-                target = by_number.get(num)
-                reason = f"{a.id} cites section {num}"
-            if target:
-                add(a, target, 1.0, reason)
+                cited = [(_section(by_number, num), f"section {num}") for num in NUMBER.findall(ref["sections"])]
+            for target, label in cited:
+                if target:
+                    add(a, target, 1.0, f"{a.id} cites {label}")
 
     # B. shared codes (part numbers, error codes)
     codes = {n.id: set(ENTITY.findall(n.text)) for n in notes}
+    spread = Counter(code for found in codes.values() for code in found)
+    common = {code for code, n in spread.items() if n > max(4, COMMON_CODE_SHARE * len(notes))}
     for a, b in combinations(notes, 2):
-        shared = codes[a.id] & codes[b.id]
+        shared = (codes[a.id] & codes[b.id]) - common
         if shared:
             add(a, b, 0.8, "shares " + ", ".join(sorted(shared)))
 
@@ -267,3 +276,12 @@ def _link(notes: list[Note], vectors: np.ndarray) -> None:
             if n.id in (x, y):
                 related.append({"id": y if n.id == x else x, **entry})
         n.related = sorted(related, key=lambda r: (-r["weight"], r["id"]))
+
+
+def _section(by_number: dict[str, Note], number: str) -> Note | None:
+    """Section 5.1.1.2 if it is a note, otherwise its closest parent: 5.1.1, then 5.1, then 5."""
+    while number:
+        if number in by_number:
+            return by_number[number]
+        number = number.rpartition(".")[0]
+    return None

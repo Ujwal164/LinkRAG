@@ -1,0 +1,74 @@
+[
+  {
+    "name": "AquaPure X200 manual",
+    "file": "aquapure-x200-manual.pdf",
+    "about": "Fictional 10-page manual, written for this project with answers spread across pages",
+    "split": "dev",
+    "questions": [
+      {"type": "direct", "q": "How often should I replace the carbon block?", "evidence": ["every 12 months or after 3000 litres"]},
+      {"type": "direct", "q": "How heavy is the purifier?", "evidence": ["Weight: 4.2 kg"]},
+      {"type": "direct", "q": "What does a yellow light mean?", "evidence": ["filter will need replacement within 30 days"]},
+      {"type": "direct", "q": "How much water should I throw away on first use?", "evidence": ["Discard the first 5 litres"]},
+      {"type": "direct", "q": "How long is the warranty?", "evidence": ["two year warranty"]},
+      {"type": "direct", "q": "What should I do if a leak is detected?", "evidence": ["leak detected, unplug the unit immediately"]},
+      {"type": "linked", "q": "The red light is blinking, what should I do?", "evidence": ["press and hold the button for 3 seconds", "E-07: UV intensity too low", "before fitting the new lamp"]},
+      {"type": "linked", "q": "The display shows E-07. How do I fix it?", "evidence": ["UV intensity too low", "wait 10 minutes for it to cool"]},
+      {"type": "linked", "q": "I got error E-09. How hot is the water allowed to be?", "evidence": ["thermal shutdown, the water or the room is too hot", "hotter than 40 degrees Celsius"]},
+      {"type": "linked", "q": "The purifier stopped and the light went red. How do I find out what is wrong?", "evidence": ["press and hold the button for 3 seconds", "E-01: low water pressure"]},
+      {"type": "linked", "q": "Does hot water void the warranty, and what is the temperature limit?", "evidence": ["warranty is void if the unit was used", "hotter than 40 degrees Celsius"]},
+      {"type": "linked", "q": "After installation the light is not white. What do the other colours mean?", "evidence": ["glows white for about two minutes", "Blue blinking means the unit is flushing"]}
+    ]
+  },
+  {
+    "name": "NIST SP 800-63B",
+    "file": "NIST.SP.800-63b.pdf",
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63b.pdf",
+    "about": "Real 80-page US government standard on authentication, not written for this project",
+    "split": "dev",
+    "questions": [
+      {"type": "direct", "q": "What is the minimum length of a password chosen by the user?", "evidence": ["at least 8 characters in length"]},
+      {"type": "direct", "q": "How many failed login attempts are allowed on one account?", "evidence": ["to no more than 100"]},
+      {"type": "direct", "q": "What false match rate must a biometric system achieve?", "evidence": ["of 1 in 1000 or better"]},
+      {"type": "direct", "q": "How long is a confirmation code sent by post valid?", "evidence": ["valid for a maximum of 7 days"]},
+      {"type": "direct", "q": "What should happen when someone logs in with an expired authenticator?", "evidence": ["authentication failure is due to expiration"]},
+      {"type": "direct", "q": "Where in the browser should session secrets not be stored?", "evidence": ["HTML5 Local Storage"]},
+      {"type": "direct", "q": "How much entropy must a look-up secret have?", "evidence": ["at least 20 bits of entropy"]},
+      {"type": "direct", "q": "What shows that the user really meant to authenticate?", "evidence": ["requires the subject to explicitly respond"]},
+      {"type": "linked", "q": "Does AAL2 need replay resistance, and which authenticators provide it?", "evidence": ["used at AAL2 SHALL be replay resistant", "OTP devices, cryptographic authenticators, and look-up secrets"]},
+      {"type": "linked", "q": "How does AAL3 protect against fake login websites, and how does that protection work?", "evidence": ["used at AAL3 SHALL be verifier impersonation resistant", "irreversibly bind a channel identifier"]},
+      {"type": "linked", "q": "When do look-up secrets need rate limiting, and how many attempts are allowed?", "evidence": ["look-up secrets that have less than 64 bits of entropy", "to no more than 100"]},
+      {"type": "linked", "q": "Can users bring their own authenticator, and what must they do before it is added?", "evidence": ["accommodate the use of subscriber-provided authenticators", "first require the subscriber to authenticate at the AAL"]},
+      {"type": "linked", "q": "Can a fingerprint be used at AAL2, and how accurate must it be?", "evidence": ["recognized as a factor, but not recognized as an authenticator by itself", "of 1 in 1000 or better"]},
+      {"type": "linked", "q": "How should look-up secrets with little entropy be hashed, and with how many iterations?", "evidence": ["Look-up secrets with fewer than 112 bits of entropy", "at least 10,000 iterations"]},
+      {"type": "linked", "q": "Are SMS codes sent over the phone network allowed, and what must the provider offer users?", "evidence": ["Use of the PSTN for out-of-band verification is RESTRICTED", "Offer subscribers at least one alternate authenticator"]},
+      {"type": "linked", "q": "How long can an AAL2 session last, and what does the user present to continue it?", "evidence": ["at least once per 12 hours", "the session secret is something you have"]}
+    ]
+  },
+  {
+    "name": "NIST SP 800-207",
+    "split": "test",
+    "file": "NIST.SP.800-207.pdf",
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf",
+    "about": "Real 59-page US government publication on zero trust. Held out: questions written before tuning, scored only after it",
+    "questions": [
+      {"type": "direct", "q": "What are sandboxed applications protected from?", "evidence": ["potential malware infection on the host asset"]},
+      {"type": "direct", "q": "What is the danger of letting an AI agent manage security?", "evidence": ["trick the agent into allowing the attacker greater access"]},
+      {"type": "direct", "q": "What happens if a company is locked into one security vendor?", "evidence": ["without extreme cost"]},
+      {"type": "direct", "q": "What is the downside of putting one gateway in front of a group of resources?", "evidence": ["may not be able to protect each resource individually"]},
+      {"type": "direct", "q": "What could an attacker do to the policy administrator to disrupt the business?", "evidence": ["DoS attack or route hijack"]},
+      {"type": "direct", "q": "Should being on the company network make a device trusted?", "evidence": ["Network location alone does not imply trust"]},
+      {"type": "direct", "q": "Why should stored network logs be protected?", "evidence": ["insight into the enterprise architecture"]},
+      {"type": "direct", "q": "Does zero trust apply to a public web page?", "evidence": ["the tenets of ZTA do not directly apply"]},
+      {"type": "linked", "q": "Which deployment avoids installing software on every device, and which approach works well with it?", "evidence": ["does not need to be installed on all client devices", "works well with the resource portal model"]},
+      {"type": "linked", "q": "What decides whether access is granted, and what information does it look at?", "evidence": ["ultimate decision to grant access to a resource", "historical subject behavior patterns"]},
+      {"type": "linked", "q": "Which kind of trust algorithm helps catch stolen credentials, and how does it work?", "evidence": ["more likely to detect and respond quickly to this attack", "recent history into consideration when evaluating access requests"]},
+      {"type": "linked", "q": "How can workers in a branch office reach resources, and what does the installed agent do?", "evidence": ["geographically dispersed locations", "directs some (or all) traffic to the appropriate PEP"]},
+      {"type": "linked", "q": "All traffic should be logged, but what if it is encrypted?", "evidence": ["records packets seen on the data plane", "collect metadata (e.g., source and destination addresses"]},
+      {"type": "linked", "q": "How do the zero trust components talk to each other, and what is the data plane for?", "evidence": ["use a separate control plane to communicate", "data plane is used for actual communication between software components"]},
+      {"type": "linked", "q": "How can visitors get internet access without reaching internal resources, and how does the portal model work?", "evidence": ["obscuring enterprise resources", "PEP is a single component that acts as a gateway for subject requests"]},
+      {"type": "linked", "q": "How can two organizations share a database, and how is that similar to a company with remote offices?", "evidence": ["enrolled in a federated ID management system", "geographically dispersed locations"]},
+      {"type": "linked", "q": "Can micro-segmentation run as software on the device, and how does that agent connect to a resource?", "evidence": ["host-based micro-segmentation using software agents", "device agent and gateway then connect"]},
+      {"type": "linked", "q": "What must the trust algorithm receive as input, and how is a score-based decision made?", "evidence": ["takes input from multiple sources", "computes a confidence level based on values for every data source"]}
+    ]
+  }
+]

@@ -45,45 +45,45 @@ def retrieve(doc: Document, question: str, mode: str) -> list[Passage]:
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
     query = embed_query(question)
+    chunk_sims = doc.rag.vectors @ query
     if mode == "rag":
-        return _rag(doc, question)
+        return _rag(doc, chunk_sims)
 
+    note_sims = {n.id: float(s) for n, s in zip(doc.okf.notes, doc.okf.vectors @ query)}
     if mode == "okf":
-        sims = doc.okf.vectors @ query
-        best = np.argsort(-sims)[:2]
-        seeds = {doc.okf.notes[i].id: float(sims[i]) for i in best}
+        seeds = {nid: note_sims[nid] for nid in sorted(note_sims, key=lambda nid: -note_sims[nid])[:2]}
         seed_reason = "best matching note"
     else:
-        seeds = _seeds_from_rag(doc, question)
+        seeds = _seeds_from_rag(doc, chunk_sims, note_sims)
         seed_reason = "RAG match"
 
     scores, why = _spread(doc, seeds, seed_reason)
-    note_sims = {n.id: float(s) for n, s in zip(doc.okf.notes, doc.okf.vectors @ query)}
     ranked = sorted(scores, key=lambda nid: (-scores[nid], -note_sims[nid]))[:TOP_NOTES]
-    return [_note_passage(doc, nid, scores[nid], why[nid]) for nid in ranked]
+    return [_note_passage(doc, nid, scores[nid], why[nid], chunk_sims) for nid in ranked]
 
 
 # ---------------------------------------------------------------------- rag
-def _rag(doc: Document, question: str) -> list[Passage]:
+def _rag(doc: Document, chunk_sims: np.ndarray) -> list[Passage]:
     passages = []
-    for hit in doc.rag.search(question, TOP_K):
-        note = doc.okf.note_for_page(hit.chunk.page)
+    for i in np.argsort(-chunk_sims)[:TOP_K]:
+        chunk, owners = doc.rag.chunks[i], doc.notes_of_chunk[i]
         passages.append(Passage(
-            pages=[hit.chunk.page], note_id=note.id if note else "",
-            title=note.title if note else f"Page {hit.chunk.page}",
-            text=hit.chunk.text, score=round(hit.score, 3),
-            reason=f"RAG match ({hit.score:.2f})",
+            pages=[chunk.page], note_id=owners[0] if owners else "",
+            title=doc.okf.by_id[owners[0]].title if owners else f"Page {chunk.page}",
+            text=chunk.text, score=round(float(chunk_sims[i]), 3),
+            reason=f"RAG match ({chunk_sims[i]:.2f})",
         ))
     return passages
 
 
-def _seeds_from_rag(doc: Document, question: str) -> dict[str, float]:
+def _seeds_from_rag(doc: Document, chunk_sims: np.ndarray, note_sims: dict[str, float]) -> dict[str, float]:
     best: dict[str, float] = {}
-    for hit in doc.rag.search(question, TOP_K):
-        note = doc.okf.note_for_page(hit.chunk.page)
-        if note:
-            best[note.id] = max(best.get(note.id, 0.0), hit.score)
-    top = max(best.values())
+    for i in np.argsort(-chunk_sims)[:TOP_K]:
+        owners = doc.notes_of_chunk[i]
+        if owners:  # a chunk can cover several short sections: take the one closest to the question
+            nid = max(owners, key=note_sims.get)
+            best[nid] = max(best.get(nid, 0.0), float(chunk_sims[i]))
+    top = max(best.values(), default=0.0)
     # Only the clear winners are full seeds; weaker RAG hits are often noise.
     return {nid: s if s >= top - SEED_MARGIN else s * WEAK_SEED for nid, s in best.items()}
 
@@ -123,8 +123,27 @@ def edge(from_id: str, link: dict) -> tuple[float, str]:
     return 0.6 * link["weight"], reasons[0]
 
 
-def _note_passage(doc: Document, note_id: str, score: float, reason: str) -> Passage:
+def _note_passage(doc: Document, note_id: str, score: float, reason: str, chunk_sims: np.ndarray) -> Passage:
     note = doc.okf.by_id[note_id]
-    text = note.text if len(note.text) <= MAX_PASSAGE_CHARS else note.text[:MAX_PASSAGE_CHARS] + "..."
-    return Passage(pages=note.pages, note_id=note.id, title=note.title, text=text,
+    pages, text = note.pages, note.text
+    if len(text) > MAX_PASSAGE_CHARS:
+        pages, text = _best_part(doc, note_id, chunk_sims)
+    return Passage(pages=pages, note_id=note.id, title=note.title, text=text,
                    score=round(score, 3), reason=reason)
+
+
+def _best_part(doc: Document, note_id: str, chunk_sims: np.ndarray) -> tuple[list[int], str]:
+    """A long note is cut down to its chunks closest to the question, in reading order."""
+    chosen: list[int] = []
+    size = 0
+    for i in sorted(doc.chunks_of_note[note_id], key=lambda i: -chunk_sims[i]):
+        length = len(doc.rag.chunks[i].text)
+        if chosen and size + length > MAX_PASSAGE_CHARS:
+            break
+        chosen.append(i)
+        size += length
+    if not chosen:
+        note = doc.okf.by_id[note_id]
+        return note.pages[:1], note.text[:MAX_PASSAGE_CHARS] + "..."
+    parts = [doc.rag.chunks[i] for i in sorted(chosen)]
+    return sorted({c.page for c in parts}), " ... ".join(c.text for c in parts)
