@@ -11,7 +11,7 @@ import { useDocument } from "../components/useDocument.js";
 const TITLES = {
   rag: ["Plain RAG", "Top chunks by similarity"],
   okf: ["OKF", "Best notes, then their links"],
-  hybrid: ["LinkRAG hybrid", "RAG seeds, then follow links"],
+  hybrid: ["LinkRAG hybrid", "Best matches, boosted by links"],
 };
 
 export default function Compare({ onAnswered }) {
@@ -66,7 +66,7 @@ export default function Compare({ onAnswered }) {
             {data.only_in_hybrid.length > 0 && (
               <p className="insight">
                 Hybrid found page{data.only_in_hybrid.length > 1 ? "s" : ""}{" "}
-                <strong>{data.only_in_hybrid.join(", ")}</strong> that plain RAG missed, by following links.
+                <strong>{data.only_in_hybrid.join(", ")}</strong> that plain RAG missed. Open “Why these pages” to see how.
               </p>
             )}
             <div className="columns">
