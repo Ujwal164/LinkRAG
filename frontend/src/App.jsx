@@ -25,7 +25,7 @@ export default function App() {
       <Header usage={usage} />
       <main className="main">
         <Routes>
-          <Route path="/" element={<Library />} />
+          <Route path="/" element={<Library demo={usage?.demo} maxMb={usage?.max_upload_mb ?? 100} />} />
           <Route path="/doc/:id/ask" element={<Ask onAnswered={refreshUsage} />} />
           <Route path="/doc/:id/compare" element={<Compare onAnswered={refreshUsage} />} />
           <Route path="/doc/:id/graph" element={<Graph />} />

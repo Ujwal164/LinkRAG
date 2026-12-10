@@ -11,16 +11,14 @@ from typing import Literal
 
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import config, store
 from .llm import answer, requests_used_today
 from .retrieve import MODES, edge, retrieve
 
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024
-
-app = FastAPI(title="LinkRAG API", version="0.4.0",
+app = FastAPI(title="LinkRAG API", version="1.0.0",
               description="Ask questions about PDFs with RAG + Open Knowledge Format links.")
 
 origins = ["http://localhost:5173", "http://127.0.0.1:5173"]
@@ -54,11 +52,13 @@ def health() -> dict:
 
 @app.post("/api/documents", status_code=202)
 async def upload(background: BackgroundTasks, file: UploadFile = File(...)) -> dict:
+    _not_in_demo()
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "Please upload a .pdf file.")
-    content = await file.read(MAX_UPLOAD_BYTES + 1)
-    if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(400, "PDF is larger than 20 MB.")
+    limit = config.MAX_UPLOAD_MB * 1024 * 1024
+    content = await file.read(limit + 1)
+    if len(content) > limit:
+        raise HTTPException(400, f"PDF is larger than {config.MAX_UPLOAD_MB} MB.")
     if not content.startswith(b"%PDF"):
         raise HTTPException(400, "This file is not a valid PDF.")
     meta = store.create(file.filename, content)
@@ -78,6 +78,7 @@ def get_document(doc_id: str) -> dict:
 
 @app.delete("/api/documents/{doc_id}", status_code=204)
 def delete_document(doc_id: str) -> None:
+    _not_in_demo()
     try:
         store.delete(doc_id)
     except KeyError:
@@ -162,10 +163,17 @@ def export_okf(doc_id: str) -> StreamingResponse:
 @app.get("/api/usage")
 def usage() -> dict:
     return {"used": requests_used_today(), "limit": config.DAILY_FREE_REQUESTS,
-            "model": config.OPENROUTER_MODEL, "models": config.OPENROUTER_MODELS, "has_key": bool(config.OPENROUTER_API_KEY)}
+            "model": config.OPENROUTER_MODEL, "models": config.OPENROUTER_MODELS,
+            "has_key": bool(config.OPENROUTER_API_KEY), "demo": config.DEMO,
+            "max_upload_mb": config.MAX_UPLOAD_MB}
 
 
 # ---------------------------------------------------------------------- helpers
+def _not_in_demo() -> None:
+    if config.DEMO:
+        raise HTTPException(403, "This public demo is read-only. Run LinkRAG yourself to use your own PDFs.")
+
+
 def _meta_or_404(doc_id: str) -> dict:
     try:
         return store.get(doc_id)
@@ -180,3 +188,18 @@ def _ready_document(doc_id: str):
     if meta["status"] == "failed":
         raise HTTPException(409, f"Document failed to process: {meta['error']}")
     return store.document(doc_id)
+
+
+# ---------------------------------------------------------------------- web app
+# After `npm run build`, this server also serves the React app, so one process is enough to deploy.
+WEB = config.BACKEND_DIR.parent / "frontend" / "dist"
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def web_app(path: str) -> FileResponse:
+    if path.startswith("api/") or not (WEB / "index.html").exists():
+        raise HTTPException(404, "Not found.")
+    file = (WEB / path).resolve()
+    if path and file.is_relative_to(WEB.resolve()) and file.is_file():
+        return FileResponse(file)
+    return FileResponse(WEB / "index.html")  # React Router handles /doc/... itself

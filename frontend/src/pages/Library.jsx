@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 import { api } from "../api.js";
 
-export default function Library() {
+export default function Library({ demo, maxMb }) {
   const [docs, setDocs] = useState(null);
   const [error, setError] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -30,6 +30,10 @@ export default function Library() {
     setError(null);
     if (!file.name.toLowerCase().endsWith(".pdf")) {
       setError("Please choose a PDF file.");
+      return;
+    }
+    if (file.size > maxMb * 1024 * 1024) {
+      setError(`This PDF is ${Math.ceil(file.size / 1024 / 1024)} MB. The limit is ${maxMb} MB.`);
       return;
     }
     setUploading(true);
@@ -64,6 +68,9 @@ export default function Library() {
         </p>
       </section>
 
+      {demo ? (
+        <p className="notice">This public demo is read-only. Open a document below, or run LinkRAG yourself to use your own PDFs.</p>
+      ) : (
       <label
         className={`dropzone ${dragging ? "dropzone-active" : ""}`}
         onDragOver={(e) => {
@@ -80,8 +87,9 @@ export default function Library() {
         <input ref={input} type="file" accept="application/pdf,.pdf" onChange={(e) => upload(e.target.files[0])} hidden />
         <span className="dropzone-icon" aria-hidden="true">⬆</span>
         <strong>{uploading ? "Uploading…" : "Drop a PDF here or click to choose"}</strong>
-        <span className="muted">Up to 20 MB. Processed on your machine: no AI requests used.</span>
+        <span className="muted">Up to {maxMb} MB. Long documents take several minutes. No AI requests used.</span>
       </label>
+      )}
 
       {error && <p className="error" role="alert">{error}</p>}
 
@@ -113,9 +121,9 @@ export default function Library() {
                     <Link className="button button-ghost" to={`/doc/${doc.id}/graph`}>Graph</Link>
                   </>
                 )}
-                <button className="button button-ghost button-danger" onClick={() => remove(doc)} aria-label={`Delete ${doc.title}`}>
+                {!demo && <button className="button button-ghost button-danger" onClick={() => remove(doc)} aria-label={`Delete ${doc.title}`}>
                   Delete
-                </button>
+                </button>}
               </div>
             </li>
           ))}

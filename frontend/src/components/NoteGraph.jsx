@@ -19,6 +19,11 @@ export default function NoteGraph({ nodes, edges, selected, onSelect, steps, fol
 
   const layout = useMemo(() => forceLayout(nodes, edges), [nodes, edges]);
 
+  const crowded = nodes.length > LABEL_ALL_UP_TO;
+  const radius = (n) => (steps?.has(n.id) ? 11 : crowded ? 4 + Math.min(n.links, 10) * 0.5 : 8 + Math.min(n.links, 10));
+  // SVG paints in order, so the notes of a traced question go last to stay on top.
+  const painted = steps ? [...nodes].sort((a, b) => steps.has(a.id) - steps.has(b.id)) : nodes;
+
   const height = Math.max(380, Math.min(620, width * 0.75));
   const padX = Math.min(80, width * 0.16);
   const at = (id) => [padX + layout[id][0] * (width - 2 * padX), 36 + layout[id][1] * (height - 88)];
@@ -36,7 +41,7 @@ export default function NoteGraph({ nodes, edges, selected, onSelect, steps, fol
 
   const nodeDim = (id) => (steps ? !steps.has(id) && id !== focus : near && !near.has(id));
   const edgeDim = (e) => (steps ? !followed.has(pairKey(e.source, e.target)) : near && e.source !== focus && e.target !== focus);
-  const labelled = (id) => nodes.length <= LABEL_ALL_UP_TO || near?.has(id) || steps?.has(id);
+  const labelled = (id) => !crowded || near?.has(id) || steps?.has(id);
 
   return (
     <div className="graph-box" ref={box}>
@@ -56,9 +61,9 @@ export default function NoteGraph({ nodes, edges, selected, onSelect, steps, fol
               </line>
             );
           })}
-          {nodes.map((n) => {
+          {painted.map((n) => {
             const [x, y] = at(n.id);
-            const r = 8 + Math.min(n.links, 10);
+            const r = radius(n);
             return (
               <g
                 key={n.id}
