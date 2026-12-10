@@ -35,3 +35,6 @@ OPENROUTER_MODELS = [m.strip() for m in os.getenv(
 OPENROUTER_MODEL = OPENROUTER_MODELS[0]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DAILY_FREE_REQUESTS = 50
+
+# Public demo: visitors can ask about the documents already there, but not upload or delete.
+DEMO = os.getenv("LINKRAG_DEMO", "") == "1"

@@ -107,3 +107,20 @@ def test_delete(client):
         new_id = client.post("/api/documents", files={"file": ("tmp.pdf", f, "application/pdf")}).json()["id"]
     assert client.delete(f"/api/documents/{new_id}").status_code == 204
     assert client.get(f"/api/documents/{new_id}").status_code == 404
+
+
+def test_demo_mode_is_read_only(client, doc_id, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "DEMO", True)
+    with SAMPLE.open("rb") as f:
+        assert client.post("/api/documents", files={"file": ("x.pdf", f, "application/pdf")}).status_code == 403
+    assert client.delete(f"/api/documents/{doc_id}").status_code == 403
+    assert client.get("/api/usage").json()["demo"] is True
+    assert client.get(f"/api/documents/{doc_id}").status_code == 200
+
+
+def test_web_app_never_serves_files_outside_dist(client):
+    for path in ("/..%2F..%2Fbackend%2F.env", "/%2e%2e/%2e%2e/backend/.env", "/api/nope"):
+        r = client.get(path)
+        assert r.status_code == 404 or "<div id=\"root\">" in r.text
