@@ -158,6 +158,19 @@ A meter in the header shows how many of today's 50 free AI answers are used.
 | GET | `/api/documents/{id}/okf.zip` | Download the OKF bundle |
 | GET | `/api/usage` | Free requests used today |
 
+## Deploy
+
+`Dockerfile` builds one container that serves both the API and the web app:
+
+```powershell
+docker build -t linkrag .
+docker run -p 7860:7860 -e OPENROUTER_API_KEY=your-key linkrag   # open http://localhost:7860
+```
+
+The image is a read-only public demo (`LINKRAG_DEMO=1`) with two documents ready: visitors can ask questions but not upload or delete, so strangers never see each other's files. All visitors share the 50 free answers a day; after that they see the retrieved passages.
+
+It used about 280 MB of memory in a test limited to 512 MB, so a small free host is enough.
+
 ## Stack
 
 Python 3.11+, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models. React 18 + Vite + React Router.
