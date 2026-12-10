@@ -22,7 +22,7 @@ CHUNK_OVERLAP = 30
 TOP_K = 5
 
 # How many notes the okf and hybrid modes return per question.
-TOP_NOTES = 4
+TOP_NOTES = 5
 
 # OpenRouter (free models only). Set these in backend/.env.
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
