@@ -179,5 +179,6 @@ Python 3.11+, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models.
 
 - OKF is a new specification (v0.1, 2026). Real OKF notes are written by people; LinkRAG generates them automatically, so link quality depends on the PDF having headings and cross-references.
 - "See page 12" is read as the 12th page of the file, which can differ from the printed page number.
+- PDFs can be up to 100 MB (`LINKRAG_MAX_UPLOAD_MB` changes this). Time depends on the amount of text: an 800-page, 89 MB file took about 8 minutes on a laptop CPU.
 - Scanned (image-only) PDFs are not supported (no OCR).
 - The evaluation is small: 46 questions written by one person.
