@@ -2,7 +2,7 @@
 
 Ask questions about any PDF. LinkRAG combines vector RAG with **Open Knowledge Format (OKF)** linked notes, so it finds related pages that plain RAG misses.
 
-> Work in progress: backend and React UI done; graph view and evaluation next.
+> Work in progress: everything works except the evaluation, which is next.
 
 ![Compare screen: hybrid finds page 7 that plain RAG missed](docs/compare.png)
 
@@ -86,11 +86,16 @@ npm install
 npm run dev                   # open http://localhost:5173
 ```
 
-The web app has three screens:
+The web app has four screens:
 
 - **Library:** drag and drop a PDF, watch it process, delete it
 - **Ask:** chat with a RAG / OKF / Hybrid switch; answers cite pages, and "Why these pages" shows the reason for each one
 - **Compare:** one question, three columns, with pages only hybrid found highlighted
+- **Graph:** every note and link. Click a note to read it and see why it is linked, or trace a question to see which links hybrid follows (0 AI requests)
+
+![Graph screen: tracing a question from the status light to error codes to maintenance](docs/graph.png)
+
+**Export OKF** downloads the notes as a ZIP of Markdown files.
 
 A meter in the header shows how many of today's 50 free AI answers are used.
 
@@ -133,5 +138,5 @@ Python, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models. React
 3. [x] OKF + RAG retrieval and answers via OpenRouter
 4. [x] FastAPI endpoints and tests
 5. [x] React UI: upload, ask, compare
-6. [ ] Knowledge graph view and OKF export button
+6. [x] Knowledge graph view and OKF export button
 7. [ ] Evaluation and demo
