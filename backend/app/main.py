@@ -18,8 +18,6 @@ from . import config, store
 from .llm import answer, requests_used_today
 from .retrieve import MODES, edge, retrieve
 
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024
-
 app = FastAPI(title="LinkRAG API", version="1.0.0",
               description="Ask questions about PDFs with RAG + Open Knowledge Format links.")
 
@@ -57,9 +55,10 @@ async def upload(background: BackgroundTasks, file: UploadFile = File(...)) -> d
     _not_in_demo()
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "Please upload a .pdf file.")
-    content = await file.read(MAX_UPLOAD_BYTES + 1)
-    if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(400, "PDF is larger than 20 MB.")
+    limit = config.MAX_UPLOAD_MB * 1024 * 1024
+    content = await file.read(limit + 1)
+    if len(content) > limit:
+        raise HTTPException(400, f"PDF is larger than {config.MAX_UPLOAD_MB} MB.")
     if not content.startswith(b"%PDF"):
         raise HTTPException(400, "This file is not a valid PDF.")
     meta = store.create(file.filename, content)
@@ -165,7 +164,8 @@ def export_okf(doc_id: str) -> StreamingResponse:
 def usage() -> dict:
     return {"used": requests_used_today(), "limit": config.DAILY_FREE_REQUESTS,
             "model": config.OPENROUTER_MODEL, "models": config.OPENROUTER_MODELS,
-            "has_key": bool(config.OPENROUTER_API_KEY), "demo": config.DEMO}
+            "has_key": bool(config.OPENROUTER_API_KEY), "demo": config.DEMO,
+            "max_upload_mb": config.MAX_UPLOAD_MB}
 
 
 # ---------------------------------------------------------------------- helpers

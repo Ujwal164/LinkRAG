@@ -52,6 +52,14 @@ def test_rejects_non_pdf(client):
     assert r.status_code == 400
 
 
+def test_rejects_too_large_pdf(client, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "MAX_UPLOAD_MB", 0)
+    r = client.post("/api/documents", files={"file": ("big.pdf", b"%PDF-1.7 ...", "application/pdf")})
+    assert r.status_code == 400 and "larger than 0 MB" in r.json()["detail"]
+
+
 def test_hybrid_follows_the_chain(client, doc_id):
     r = client.post("/api/ask", json={"doc_id": doc_id, "question": FIX_E07, "mode": "hybrid", "use_llm": False})
     pages = [p["pages"][0] for p in r.json()["passages"]]
