@@ -22,6 +22,15 @@ export default function App() {
 
   return (
     <div className="app">
+      {/* Lava lamp behind a sheet of frosted glass. Decorative only. */}
+      <div className="lava" aria-hidden="true">
+        <span className="blob blob-1" />
+        <span className="blob blob-2" />
+        <span className="blob blob-3" />
+        <span className="blob blob-4" />
+        <span className="blob blob-5" />
+      </div>
+      <div className="frost" aria-hidden="true" />
       <Header usage={usage} />
       <main className="main">
         <Routes>
@@ -33,7 +42,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="footer">
-        LinkRAG · RAG + Open Knowledge Format links · free models via OpenRouter
+        LinkRAG answers from your PDFs with RAG plus Open Knowledge Format links, using free models on OpenRouter.
       </footer>
     </div>
   );
