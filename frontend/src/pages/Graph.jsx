@@ -61,14 +61,14 @@ export default function Graph() {
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Trace a question through the notes"
+              placeholder="Ask a question to see the path it takes through the notes"
               maxLength={500}
               aria-label="Question to trace"
             />
             <button className="button" disabled={question.trim().length < 3}>Trace</button>
-            {trace && <button type="button" className="button button-ghost" onClick={() => setTrace(null)}>Clear</button>}
+            {trace && <button type="button" className="button button-quiet" onClick={() => setTrace(null)}>Clear</button>}
           </div>
-          <p className="muted small">Shows which notes hybrid retrieval picks and the links it follows. Uses 0 AI requests.</p>
+          <p className="muted small">Numbers the notes hybrid search picks, in order, and thickens the links it follows. Uses no AI answers.</p>
         </form>
 
         {failure && <p className="error" role="alert">{failure}</p>}
@@ -100,8 +100,9 @@ export default function Graph() {
                 <section className="trace">
                   <h2>“{trace.question}”</h2>
                   <ol>
-                    {trace.passages.map((p) => (
+                    {trace.passages.map((p, i) => (
                       <li key={p.note_id}>
+                        <span className="rank" aria-hidden="true">{i + 1}</span>
                         <button className="link-button" onClick={() => setSelected(p.note_id)}>{p.title}</button>
                         <p className="muted small">{p.reason}</p>
                       </li>
@@ -112,7 +113,7 @@ export default function Graph() {
               {selected ? (
                 <NotePanel docId={id} noteId={selected} titles={titles} onSelect={setSelected} />
               ) : (
-                !trace && <p className="muted">Select a note to read it and see why it is linked. Bigger circles have more links.</p>
+                !trace && <p className="panel-hint">Select a note to read it and see why it is linked. Bigger circles have more links.</p>
               )}
             </aside>
           </div>

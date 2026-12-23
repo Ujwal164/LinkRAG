@@ -9,10 +9,11 @@ import Passages from "../components/Passages.jsx";
 import { useDocument } from "../components/useDocument.js";
 
 const MODES = [
-  { id: "hybrid", label: "Hybrid", hint: "RAG start + follow OKF links" },
-  { id: "rag", label: "RAG", hint: "Most similar chunks only" },
-  { id: "okf", label: "OKF", hint: "Best notes + their links" },
+  { id: "hybrid", label: "Hybrid", hint: "Closest passages, plus the pages their links lead to" },
+  { id: "rag", label: "RAG", hint: "Only the passages closest to the question" },
+  { id: "okf", label: "OKF", hint: "The best notes and the notes they link to" },
 ];
+const LABEL = Object.fromEntries(MODES.map((m) => [m.id, m.label]));
 
 export default function Ask({ onAnswered }) {
   const { id } = useParams();
@@ -58,16 +59,16 @@ export default function Ask({ onAnswered }) {
         <div className="thread">
           {turns.length === 0 && (
             <div className="empty">
-              <p>Ask anything about this document. Every answer cites its pages and shows why each page was used.</p>
+              <p>Ask anything about this document. Each answer cites its pages, and “Why these pages” shows how each one was found.</p>
             </div>
           )}
           {turns.map((turn, i) => (
             <article key={i} className="turn">
               <div className="question">
-                <span className={`mode-badge mode-${turn.mode}`}>{turn.mode}</span>
+                <span className={`mode-badge mode-${turn.mode}`}>{LABEL[turn.mode]}</span>
                 <p>{turn.question}</p>
               </div>
-              {turn.pending && <p className="muted thinking"><span className="spinner" aria-hidden="true" /> Finding pages and writing the answer…</p>}
+              {turn.pending && <p className="thinking"><span className="spinner" aria-hidden="true" /> Finding pages and writing the answer…</p>}
               {turn.error && <p className="error">{turn.error}</p>}
               {turn.result && (
                 <div className="reply">
@@ -81,32 +82,34 @@ export default function Ask({ onAnswered }) {
         </div>
 
         <form className="composer" onSubmit={submit}>
-          <div className="mode-switch" role="radiogroup" aria-label="Retrieval mode">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="radio"
-                aria-checked={mode === m.id}
-                className={mode === m.id ? "active" : ""}
-                onClick={() => setMode(m.id)}
-                title={m.hint}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
           <div className="composer-row">
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="e.g. The red light is blinking, what should I do?"
+              placeholder="Ask a question about this document"
               maxLength={500}
               aria-label="Your question"
             />
             <button className="button" disabled={busy || question.trim().length < 3}>
               {busy ? "Asking…" : "Ask"}
             </button>
+          </div>
+          <div className="composer-foot">
+            <div className="mode-switch" role="radiogroup" aria-label="How to find pages">
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === m.id}
+                  className={mode === m.id ? "active" : ""}
+                  onClick={() => setMode(m.id)}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <span className="mode-hint">{MODES.find((m) => m.id === mode).hint}</span>
           </div>
         </form>
       </DocGate>

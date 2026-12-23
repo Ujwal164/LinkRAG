@@ -14,7 +14,7 @@ export default function Passages({ passages, highlight = [], open = false }) {
       <div className="chips">
         {passages.map((p, i) => (
           <span key={i} className={`chip ${p.pages.some((n) => marked.has(n)) ? "chip-new" : ""}`}>
-            p.{p.pages.join(", ")}
+            p. {p.pages.join(", ")}
           </span>
         ))}
       </div>
@@ -23,7 +23,7 @@ export default function Passages({ passages, highlight = [], open = false }) {
           {passages.map((p, i) => (
             <li key={i} className={p.pages.some((n) => marked.has(n)) ? "passage-new" : ""}>
               <div className="passage-head">
-                <span className="chip">p.{p.pages.join(", ")}</span>
+                <span className="chip">p. {p.pages.join(", ")}</span>
                 <strong>{p.title}</strong>
                 <span className="score">{p.score.toFixed(2)}</span>
               </div>

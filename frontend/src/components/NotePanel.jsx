@@ -27,9 +27,9 @@ export default function NotePanel({ docId, noteId, titles, onSelect }) {
     <>
       <header>
         <h2>{note.title}</h2>
-        <p className="muted small">p. {note.pages.join(", ")} · {note.id}.md</p>
+        <p className="muted small">{note.pages.length > 1 ? "Pages" : "Page"} {note.pages.join(", ")} in the PDF, saved as {note.id}.md</p>
       </header>
-      <p>{note.summary}</p>
+      <p className="note-summary">{note.summary}</p>
       <div className="chips">
         {note.keywords.map((k) => <span key={k} className="chip">{k}</span>)}
       </div>
@@ -44,7 +44,7 @@ export default function NotePanel({ docId, noteId, titles, onSelect }) {
         ))}
       </ul>
       <details>
-        <summary>OKF Markdown</summary>
+        <summary>Show the OKF note</summary>
         <pre className="markdown">{note.markdown}</pre>
       </details>
     </>

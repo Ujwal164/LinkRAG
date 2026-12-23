@@ -9,9 +9,9 @@ import Passages from "../components/Passages.jsx";
 import { useDocument } from "../components/useDocument.js";
 
 const TITLES = {
-  rag: ["Plain RAG", "Top chunks by similarity"],
-  okf: ["OKF", "Best notes, then their links"],
-  hybrid: ["LinkRAG hybrid", "Best matches, boosted by links"],
+  rag: ["Plain RAG", "The passages closest to the question"],
+  okf: ["OKF notes", "The best notes and the notes they link to"],
+  hybrid: ["LinkRAG hybrid", "Closest passages, plus the pages their links lead to"],
 };
 
 export default function Compare({ onAnswered }) {
@@ -48,7 +48,7 @@ export default function Compare({ onAnswered }) {
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="One question, three retrieval modes side by side"
+              placeholder="Ask one question and see all three answers side by side"
               maxLength={500}
               aria-label="Question to compare"
             />
@@ -56,7 +56,7 @@ export default function Compare({ onAnswered }) {
               {busy ? "Comparing…" : "Compare"}
             </button>
           </div>
-          <p className="muted small">Uses up to 3 free AI requests (cached answers are free).</p>
+          <p className="muted small">Uses up to 3 AI answers. Questions asked before cost nothing.</p>
         </form>
 
         {failure && <p className="error">{failure}</p>}
@@ -64,10 +64,16 @@ export default function Compare({ onAnswered }) {
         {data && (
           <>
             {data.only_in_hybrid.length > 0 && (
-              <p className="insight">
-                Hybrid found page{data.only_in_hybrid.length > 1 ? "s" : ""}{" "}
-                <strong>{data.only_in_hybrid.join(", ")}</strong> that plain RAG missed. Open “Why these pages” to see how.
-              </p>
+              <div className="insight">
+                <svg className="insight-mark" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  <path d="M3 12c3 0 3-6 6-6s3 6 6 6" /><circle cx="3" cy="12" r="1.6" fill="currentColor" /><circle cx="15" cy="12" r="1.6" fill="currentColor" />
+                </svg>
+                <p>
+                  Following links, hybrid found page{data.only_in_hybrid.length > 1 ? "s" : ""}{" "}
+                  <strong>{data.only_in_hybrid.join(", ")}</strong>, which plain RAG missed. They are marked in violet;
+                  open “Why these pages” to see which link led to each.
+                </p>
+              </div>
             )}
             <div className="columns">
               {data.results.map((r) => (
@@ -75,7 +81,7 @@ export default function Compare({ onAnswered }) {
                   <header>
                     <h3>{TITLES[r.mode][0]}</h3>
                     <p className="muted small">
-                      {TITLES[r.mode][1]} · {r.retrieval_ms} ms
+                      {TITLES[r.mode][1]}, in {r.retrieval_ms} ms
                     </p>
                   </header>
                   <Answer result={r} />

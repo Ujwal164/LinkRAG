@@ -9,8 +9,10 @@ export default function Answer({ result }) {
     return (
       <div className="answer">
         {blocks(result.answer)}
-        {result.source === "cache" && <span className="tag">cached · 0 requests</span>}
-        {result.model && <span className="tag">{result.model}</span>}
+        <div className="answer-meta">
+          {result.source === "cache" && <span className="tag">Saved answer, no request used</span>}
+          {result.model && <span className="tag">{result.model}</span>}
+        </div>
       </div>
     );
   }
@@ -49,7 +51,7 @@ function inline(text) {
     const pages = match[0].match(/\d+/g);
     parts.push(
       <span key={`c${parts.length}`} className="cite">
-        p.{pages.join(", ")}
+        p. {pages.join(", ")}
       </span>,
     );
     last = match.index + match[0].length;
