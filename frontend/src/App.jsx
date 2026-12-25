@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 
 import { api } from "./api.js";
 import Header from "./components/Header.jsx";
+import SilkGrain from "./components/SilkGrain.jsx";
 import Ask from "./pages/Ask.jsx";
 import Compare from "./pages/Compare.jsx";
 import Graph from "./pages/Graph.jsx";
@@ -22,14 +23,8 @@ export default function App() {
 
   return (
     <div className="app">
-      {/* Lava lamp behind a sheet of frosted glass. Decorative only. */}
-      <div className="lava" aria-hidden="true">
-        <span className="blob blob-1" />
-        <span className="blob blob-2" />
-        <span className="blob blob-3" />
-        <span className="blob blob-4" />
-        <span className="blob blob-5" />
-      </div>
+      {/* Silk of moving grain behind a light veil. Decorative only. */}
+      <SilkGrain />
       <div className="frost" aria-hidden="true" />
       <Header usage={usage} />
       <main className="main">
@@ -42,7 +37,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="footer">
-        LinkRAG answers from your PDFs with RAG plus Open Knowledge Format links, using free models on OpenRouter.
+        RAG plus OKF links, on free OpenRouter models.
       </footer>
     </div>
   );

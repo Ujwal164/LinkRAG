@@ -6,6 +6,7 @@ import DocBar from "../components/DocBar.jsx";
 import DocGate from "../components/DocGate.jsx";
 import NoteGraph, { pairKey } from "../components/NoteGraph.jsx";
 import NotePanel from "../components/NotePanel.jsx";
+import QueryDock from "../components/QueryDock.jsx";
 import { useDocument } from "../components/useDocument.js";
 
 const KINDS = [
@@ -56,20 +57,40 @@ export default function Graph() {
       <DocGate doc={doc} error={error}>
         {doc && <DocBar doc={doc} />}
 
+        <QueryDock
+          active={Boolean(trace)}
+          title="Trace"
+          side={trace && (
+            <section className="trace">
+              <h2>“{trace.question}”</h2>
+              <ol>
+                {trace.passages.map((p, i) => (
+                  <li key={p.note_id}>
+                    <span className="rank" aria-hidden="true">{i + 1}</span>
+                    <button className="link-button" onClick={() => setSelected(p.note_id)}>{p.title}</button>
+                    <p className="muted small">{p.reason}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          form={
         <form className="composer composer-inline" onSubmit={runTrace}>
           <div className="composer-row">
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask a question to see the path it takes through the notes"
+              placeholder="Ask to trace its path"
               maxLength={500}
               aria-label="Question to trace"
             />
             <button className="button" disabled={question.trim().length < 3}>Trace</button>
             {trace && <button type="button" className="button button-quiet" onClick={() => setTrace(null)}>Clear</button>}
           </div>
-          <p className="muted small">Numbers the notes hybrid search picks, in order, and thickens the links it follows. Uses no AI answers.</p>
+          <p className="muted small">Shows the notes hybrid picks, in order. Free.</p>
         </form>
+          }
+        >
 
         {failure && <p className="error" role="alert">{failure}</p>}
 
@@ -96,28 +117,15 @@ export default function Graph() {
             </section>
 
             <aside className="note-panel">
-              {trace && (
-                <section className="trace">
-                  <h2>“{trace.question}”</h2>
-                  <ol>
-                    {trace.passages.map((p, i) => (
-                      <li key={p.note_id}>
-                        <span className="rank" aria-hidden="true">{i + 1}</span>
-                        <button className="link-button" onClick={() => setSelected(p.note_id)}>{p.title}</button>
-                        <p className="muted small">{p.reason}</p>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              )}
               {selected ? (
                 <NotePanel docId={id} noteId={selected} titles={titles} onSelect={setSelected} />
               ) : (
-                !trace && <p className="panel-hint">Select a note to read it and see why it is linked. Bigger circles have more links.</p>
+                <p className="panel-hint">Click a note to read it.</p>
               )}
             </aside>
           </div>
         )}
+        </QueryDock>
       </DocGate>
     </div>
   );

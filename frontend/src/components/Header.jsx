@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function Header({ usage }) {
@@ -7,8 +8,59 @@ export default function Header({ usage }) {
         <img src="/favicon.svg" alt="" width="28" height="28" />
         <span>LinkRAG</span>
       </Link>
-      <Usage usage={usage} />
+      <div className="header-right">
+        <ThemeToggle />
+        <Usage usage={usage} />
+      </div>
     </header>
+  );
+}
+
+// Sun in dark mode (go light), moon in light mode (go dark). The choice is
+// saved; until you pick one, the app follows the OS setting.
+function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-color-scheme: dark)");
+    const follow = (e) => {
+      if (!localStorage.getItem("theme")) setTheme(e.matches ? "dark" : "light");
+    };
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, []);
+
+  const next = theme === "dark" ? "light" : "dark";
+  function toggle() {
+    try { localStorage.setItem("theme", next); } catch { /* private mode */ }
+    setTheme(next);
+  }
+
+  return (
+    <button type="button" className="theme-toggle" onClick={toggle} aria-label={`Switch to ${next} mode`} title={`Switch to ${next} mode`}>
+      {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+    </button>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+      <circle cx="8" cy="8" r="3" />
+      <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+      <path d="M13.5 9.6A5.5 5.5 0 0 1 6.4 2.5a5.5 5.5 0 1 0 7.1 7.1Z" />
+    </svg>
   );
 }
 
@@ -22,7 +74,7 @@ function Usage({ usage }) {
         <span className="usage-pill usage-off"><span className="usage-dot" />AI off</span>
         <div id="usage-detail" role="tooltip" className="usage-pop glass">
           <strong>AI answers are off</strong>
-          <p>Add OPENROUTER_API_KEY to backend/.env to turn them on. You still see the pages each question finds.</p>
+          <p>Add OPENROUTER_API_KEY to backend/.env.</p>
         </div>
       </div>
     );
@@ -54,7 +106,7 @@ function Usage({ usage }) {
             </>
           )}
         </dl>
-        <p>Free OpenRouter requests. Questions asked before, uploads and graph traces use none.</p>
+        <p>Repeat questions, uploads and graph traces are free.</p>
       </div>
     </div>
   );

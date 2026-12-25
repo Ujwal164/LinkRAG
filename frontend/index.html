@@ -7,7 +7,15 @@
     <meta name="description" content="Ask questions about PDFs. RAG plus Open Knowledge Format links find the related pages plain RAG misses." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=BBH+Hegarty&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Roboto+Serif:opsz,wght@8..144,400..700&display=swap" rel="stylesheet" />
+    <script>
+      // Set the theme before first paint so there is no flash.
+      try {
+        var saved = localStorage.getItem("theme");
+        var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch (e) {}
+    </script>
     <title>LinkRAG</title>
   </head>
   <body>

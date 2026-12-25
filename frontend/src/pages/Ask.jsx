@@ -9,9 +9,9 @@ import Passages from "../components/Passages.jsx";
 import { useDocument } from "../components/useDocument.js";
 
 const MODES = [
-  { id: "hybrid", label: "Hybrid", hint: "Closest passages, plus the pages their links lead to" },
-  { id: "rag", label: "RAG", hint: "Only the passages closest to the question" },
-  { id: "okf", label: "OKF", hint: "The best notes and the notes they link to" },
+  { id: "hybrid", label: "Hybrid", hint: "Best matches plus linked pages" },
+  { id: "rag", label: "RAG", hint: "Best matches only" },
+  { id: "okf", label: "OKF", hint: "Notes and their links" },
 ];
 const LABEL = Object.fromEntries(MODES.map((m) => [m.id, m.label]));
 
@@ -59,7 +59,7 @@ export default function Ask({ onAnswered }) {
         <div className="thread">
           {turns.length === 0 && (
             <div className="empty">
-              <p>Ask anything about this document. Each answer cites its pages, and “Why these pages” shows how each one was found.</p>
+              <p>Ask anything. Every answer cites its pages.</p>
             </div>
           )}
           {turns.map((turn, i) => (
@@ -86,7 +86,7 @@ export default function Ask({ onAnswered }) {
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask a question about this document"
+              placeholder="Ask a question"
               maxLength={500}
               aria-label="Your question"
             />

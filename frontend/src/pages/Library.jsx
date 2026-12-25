@@ -64,21 +64,21 @@ export default function Library({ demo, maxMb }) {
     <div className="page">
       <section className="hero">
         <h1>
-          <span>Ask your PDFs.</span> <span>Get the connected pages too.</span>
+          <span>Ask your PDFs.</span> <span>Get the linked pages too.</span>
         </h1>
         <div className={`lead-wrap ${started ? "lead-gone" : ""}`} aria-hidden={started}>
           <p className="lead">
-            LinkRAG finds the passage that best matches your question, then follows the document's own links to the
-            pages that finish the answer: from a warning to its error code, and from the code to the fix.
+            Answers that follow your document's own links to the pages plain search misses.
           </p>
         </div>
       </section>
 
       {demo ? (
-        <p className="notice">This public demo is read-only. Open a document below, or run LinkRAG yourself to use your own PDFs.</p>
+        <p className="notice">Read-only demo. Open a document below.</p>
       ) : (
         <label
           className={`dropzone ${dragging ? "dropzone-active" : ""}`}
+          aria-label="Add a PDF"
           onClick={() => setStarted(true)}
           onDragOver={(e) => {
             e.preventDefault();
@@ -96,10 +96,7 @@ export default function Library({ demo, maxMb }) {
           <span className="dropzone-icon" aria-hidden="true">
             {uploading ? <span className="spinner" /> : <UploadIcon />}
           </span>
-          <span className="dropzone-text">
-            <strong>{uploading ? "Uploading…" : "Add a PDF: drop it here or click to choose"}</strong>
-            <span className="muted">Up to {maxMb} MB. Long documents take a few minutes to read. Uses no AI answers.</span>
-          </span>
+          <span className="dropzone-text">{uploading ? "Uploading…" : `Up to ${maxMb} MB. Free, no AI answers used.`}</span>
         </label>
       )}
 
@@ -107,12 +104,13 @@ export default function Library({ demo, maxMb }) {
 
       <section>
         <div className="library-head">
-          <h2 className="section-title">Your documents</h2>
-          {docs?.length > 0 && <span className="muted small">{docs.length} {docs.length === 1 ? "document" : "documents"}</span>}
+          <h2 className="section-title">
+            {docs?.length ? `Your ${docs.length} ${docs.length === 1 ? "document" : "documents"}` : "Your documents"}
+          </h2>
         </div>
         <ul className="doc-list">
           {docs === null && !error && <li className="list-empty">Loading…</li>}
-          {docs?.length === 0 && <li className="list-empty">No documents yet. Add a PDF above to start asking.</li>}
+          {docs?.length === 0 && <li className="list-empty">No documents yet.</li>}
           {docs?.map((doc) => (
             <li key={doc.id} className="doc-row">
               <div className="doc-main">
@@ -129,7 +127,7 @@ export default function Library({ demo, maxMb }) {
                   {doc.stats ? (
                     <Stats stats={doc.stats} />
                   ) : (
-                    <span>{doc.status === "failed" ? doc.error : "Reading pages and building notes…"}</span>
+                    <span>{doc.status === "failed" ? doc.error : "Reading pages…"}</span>
                   )}
                 </div>
               </div>
@@ -137,13 +135,11 @@ export default function Library({ demo, maxMb }) {
                 {doc.status === "ready" && (
                   <>
                     <Link className="button button-small" to={`/doc/${doc.id}/ask`}>Ask</Link>
-                    <Link className="button button-small button-quiet" to={`/doc/${doc.id}/compare`}>Compare</Link>
-                    <Link className="button button-small button-quiet" to={`/doc/${doc.id}/graph`}>Graph</Link>
                   </>
                 )}
                 {!demo && (
-                  <button className="button button-small button-quiet button-danger" onClick={() => remove(doc)} aria-label={`Delete ${doc.title}`}>
-                    Delete
+                  <button className="icon-button icon-danger" onClick={() => remove(doc)} aria-label={`Delete ${doc.title}`} title="Delete">
+                    <TrashIcon />
                   </button>
                 )}
               </div>
@@ -155,9 +151,17 @@ export default function Library({ demo, maxMb }) {
   );
 }
 
+function TrashIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9L12 4M6.8 7v4M9.2 7v4" />
+    </svg>
+  );
+}
+
 function UploadIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="24" height="24" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M10 13V3M5.5 7.5 10 3l4.5 4.5M3.5 13.5v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2" />
     </svg>
   );

@@ -6,12 +6,13 @@ import Answer from "../components/Answer.jsx";
 import DocBar from "../components/DocBar.jsx";
 import DocGate from "../components/DocGate.jsx";
 import Passages from "../components/Passages.jsx";
+import QueryDock from "../components/QueryDock.jsx";
 import { useDocument } from "../components/useDocument.js";
 
 const TITLES = {
-  rag: ["Plain RAG", "The passages closest to the question"],
-  okf: ["OKF notes", "The best notes and the notes they link to"],
-  hybrid: ["LinkRAG hybrid", "Closest passages, plus the pages their links lead to"],
+  rag: ["Plain RAG", "Best matches only"],
+  okf: ["OKF notes", "Notes and their links"],
+  hybrid: ["LinkRAG hybrid", "Best matches plus linked pages"],
 };
 
 export default function Compare({ onAnswered }) {
@@ -21,12 +22,14 @@ export default function Compare({ onAnswered }) {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState(null);
+  const [started, setStarted] = useState(false); // first Compare moves the box to the side
 
   async function submit(e) {
     e.preventDefault();
     const q = question.trim();
     if (q.length < 3 || busy) return;
     setBusy(true);
+    setStarted(true);
     setFailure(null);
     try {
       setData(await api.compare(id, q));
@@ -43,12 +46,16 @@ export default function Compare({ onAnswered }) {
       <DocGate doc={doc} error={error}>
         {doc && <DocBar doc={doc} />}
 
+        <QueryDock
+          active={started}
+          title="Question"
+          form={
         <form className="composer composer-inline" onSubmit={submit}>
           <div className="composer-row">
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask one question and see all three answers side by side"
+              placeholder="One question, three answers"
               maxLength={500}
               aria-label="Question to compare"
             />
@@ -56,10 +63,12 @@ export default function Compare({ onAnswered }) {
               {busy ? "Comparing…" : "Compare"}
             </button>
           </div>
-          <p className="muted small">Uses up to 3 AI answers. Questions asked before cost nothing.</p>
+          <p className="muted small">Uses up to 3 AI answers.</p>
         </form>
-
+          }
+        >
         {failure && <p className="error">{failure}</p>}
+        {busy && !data && <p className="muted working"><span className="spinner" aria-hidden="true" /> Asking all three…</p>}
 
         {data && (
           <>
@@ -69,9 +78,8 @@ export default function Compare({ onAnswered }) {
                   <path d="M3 12c3 0 3-6 6-6s3 6 6 6" /><circle cx="3" cy="12" r="1.6" fill="currentColor" /><circle cx="15" cy="12" r="1.6" fill="currentColor" />
                 </svg>
                 <p>
-                  Following links, hybrid found page{data.only_in_hybrid.length > 1 ? "s" : ""}{" "}
-                  <strong>{data.only_in_hybrid.join(", ")}</strong>, which plain RAG missed. They are marked in violet;
-                  open “Why these pages” to see which link led to each.
+                  Hybrid also found page{data.only_in_hybrid.length > 1 ? "s" : ""}{" "}
+                  <strong>{data.only_in_hybrid.join(", ")}</strong>, which plain RAG missed.
                 </p>
               </div>
             )}
@@ -91,6 +99,7 @@ export default function Compare({ onAnswered }) {
             </div>
           </>
         )}
+        </QueryDock>
       </DocGate>
     </div>
   );

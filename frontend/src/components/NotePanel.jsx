@@ -34,7 +34,7 @@ export default function NotePanel({ docId, noteId, titles, onSelect }) {
         {note.keywords.map((k) => <span key={k} className="chip">{k}</span>)}
       </div>
       <h3 className="section-title">Links ({note.related.length})</h3>
-      {note.related.length === 0 && <p className="muted">No other note is connected to this one.</p>}
+      {note.related.length === 0 && <p className="muted">No linked notes.</p>}
       <ul className="link-list">
         {note.related.map((link) => (
           <li key={link.id}>

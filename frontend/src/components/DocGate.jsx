@@ -5,7 +5,7 @@ export default function DocGate({ doc, error, children }) {
   if (error) return <Message title="Could not open this document" text={error} />;
   if (!doc) return <p className="muted center">Loading…</p>;
   if (doc.status === "processing")
-    return <Message title="Processing…" text="Reading pages, building the RAG index and OKF notes. This page updates by itself." spinner />;
+    return <Message title="Processing…" text="Reading pages and building notes." spinner />;
   if (doc.status === "failed") return <Message title="Processing failed" text={doc.error} />;
   return children;
 }
