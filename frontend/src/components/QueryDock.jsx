@@ -5,14 +5,16 @@ import { useState } from "react";
   small and centred. Once results arrive it moves to a left sidebar, which can
   be folded down to a thin rail so the results get the full width.
   `side` holds extra sidebar content (the graph's trace list, for example).
+  `intro` is an optional line shown above the centred box, like the Ask page.
 */
-export default function QueryDock({ active, title, form, side, children }) {
+export default function QueryDock({ active, title, form, side, intro, children }) {
   const [min, setMin] = useState(false);
 
   if (!active) {
     return (
       <>
-        <div className="dock dock-center">{form}</div>
+        {intro && <p className="dock-intro">{intro}</p>}
+        <div className={`dock dock-center ${intro ? "dock-hero" : ""}`}>{form}</div>
         {children}
       </>
     );

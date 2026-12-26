@@ -49,13 +49,14 @@ export default function Compare({ onAnswered }) {
         <QueryDock
           active={started}
           title="Question"
+          intro="One question, three answers side by side."
           form={
-        <form className="composer composer-inline" onSubmit={submit}>
+        <form className={`composer ${started ? "composer-inline" : ""}`} onSubmit={submit}>
           <div className="composer-row">
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="One question, three answers"
+              placeholder="Ask a question"
               maxLength={500}
               aria-label="Question to compare"
             />
