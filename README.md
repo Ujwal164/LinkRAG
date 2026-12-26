@@ -95,14 +95,28 @@ OpenRouter free models allow 50 requests a day (without buying credits) and 20 a
 - answers are cached; asking again costs nothing
 - with no key, or when the limit is reached, the app shows the retrieved passages with a notice
 
+### Which free models
+
+`OPENROUTER_MODEL` in `backend/.env` takes a comma-separated list. All of them go in one request, so when the first is busy or down, OpenRouter tries the next one, with no extra requests used. The default (checked December 2026):
+
+```
+OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free
+```
+
+Free models change often. If answers fail with **429** ("rate-limited upstream": too many people are using that free model) or **404** (the model or its provider is gone), pick current models ending in `:free` at [openrouter.ai/models](https://openrouter.ai/models?max_price=0), put them in the list and restart the backend. Your own daily 50 is shown in the header and is a different limit.
+
 ## Run it
+
+You need Python 3.11+ and Node 18+. Get a free key at [openrouter.ai](https://openrouter.ai) → Keys (no card needed).
+
+**First time only**, set up the backend:
 
 ```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-copy .env.example .env        # then paste your free OpenRouter key
+copy .env.example .env        # then paste your key after OPENROUTER_API_KEY=
 
 python scripts\make_sample_pdf.py
 python scripts\ask.py samples\aquapure-x200-manual.pdf "The display shows E-07. How do I fix it?" --mode compare
@@ -112,20 +126,31 @@ python -m pytest -q           # tests never call OpenRouter
 
 The first run downloads the embedding model (about 130 MB).
 
-Then, in a second terminal, start the web app:
+**Every time**, use two terminals:
 
 ```powershell
+# terminal 1: backend
+cd backend
+.\.venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --port 8000
+
+# terminal 2: web app (run npm install once first)
 cd frontend
-npm install
-npm run dev                   # open http://localhost:5173
+npm run dev                   # open the link it prints, usually http://localhost:5173
 ```
+
+If PowerShell says running scripts is disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or skip activation and use `.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000`. If Vite says port 5173 is in use, an old dev server is still open; close it or use the port Vite prints. Stop either server with `Ctrl + C`.
 
 The web app has four screens:
 
-- **Library:** drag and drop a PDF, watch it process, delete it
-- **Ask:** chat with a RAG / OKF / Hybrid switch; answers cite pages, and "Why these pages" shows the reason for each one
-- **Compare:** one question, three columns, with pages that hybrid found and RAG missed highlighted
+- **Library:** drop a PDF on the upload box, watch it process, open it with **Ask** or remove it with the red delete icon. The page fits the screen; only a long document list scrolls.
+- **Ask:** chat with a RAG / OKF / Hybrid switch. The question box starts under the hint and moves to the bottom after the first question. Answers cite pages, and "Why these pages" shows the reason for each one.
+- **Compare:** one question, three equal-height columns, with pages that hybrid found and RAG missed highlighted
 - **Graph:** every note and link. Click a note to read it and see why it is linked, or trace a question to see which links hybrid follows (0 AI requests)
+
+Ask, Compare and Graph share the same header and the same wide question box. On Compare and Graph the box moves to a left sidebar once results arrive; the sidebar can be folded to a thin rail.
+
+The design uses a bone, aubergine and terracotta palette with a light/dark toggle (sun and moon, top right; it remembers your choice and otherwise follows your system). Behind the glass panels a WebGL background of moving grain ribbons runs in four colours; it stops when your system asks for reduced motion. Headings use Roboto Serif and body text Golos Text.
 
 ![Graph screen: tracing a question from error codes to maintenance and the parts they share](docs/graph.png)
 
@@ -173,7 +198,7 @@ It used about 280 MB of memory in a test limited to 512 MB, so a small free host
 
 ## Stack
 
-Python 3.11+, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models. React 18 + Vite + React Router.
+Python 3.11+, FastAPI, PyMuPDF, fastembed, NumPy, httpx, OpenRouter free models. React 18 + Vite + React Router, plain CSS and a small WebGL shader for the background (no UI libraries).
 
 ## Limitations
 
