@@ -33,7 +33,7 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
 # a single request, so a busy free model falls back to the next one.
 OPENROUTER_MODELS = [m.strip() for m in os.getenv(
     "OPENROUTER_MODEL",
-    "google/gemma-4-31b-it:free,nvidia/nemotron-3-ultra-550b-a55b:free",
+    "nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free,google/gemma-4-31b-it:free",
 ).split(",") if m.strip()]
 OPENROUTER_MODEL = OPENROUTER_MODELS[0]
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
