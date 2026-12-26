@@ -52,7 +52,7 @@ export default function Ask({ onAnswered }) {
   }
 
   return (
-    <div className="page">
+    <div className={`page ask-page ${turns.length ? "ask-active" : "ask-idle"}`}>
       <DocGate doc={doc} error={error}>
         {doc && <DocBar doc={doc} />}
 
