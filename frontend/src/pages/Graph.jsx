@@ -60,6 +60,7 @@ export default function Graph() {
         <QueryDock
           active={Boolean(trace)}
           title="Trace"
+          intro="Trace which notes a question reaches."
           side={trace && (
             <section className="trace">
               <h2>“{trace.question}”</h2>
@@ -75,12 +76,12 @@ export default function Graph() {
             </section>
           )}
           form={
-        <form className="composer composer-inline" onSubmit={runTrace}>
+        <form className={`composer ${trace ? "composer-inline" : ""}`} onSubmit={runTrace}>
           <div className="composer-row">
             <input
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ask to trace its path"
+              placeholder="Ask a question"
               maxLength={500}
               aria-label="Question to trace"
             />

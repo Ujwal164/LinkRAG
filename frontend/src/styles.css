@@ -178,6 +178,15 @@ strong { font-weight: 600; }
 .page { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
 .page-wide { max-width: none; }
 
+/* ---------- scrollbars: thin, in the palette ---------- */
+* { scrollbar-width: thin; scrollbar-color: var(--fill-strong) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--fill-strong); border-radius: 8px; }
+/* The sidebar only shows its bar while the pointer is over it. */
+.dock-side { scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+.dock-side:hover, .dock-side:focus-within { scrollbar-color: var(--fill-strong) transparent; }
+
 /* ---------- question dock (compare, graph) ---------- */
 .dock-center { width: 100%; max-width: 520px; margin: 0 auto; }
 /* With an intro line the centred box matches the Ask page: same hint, same wide box. */
