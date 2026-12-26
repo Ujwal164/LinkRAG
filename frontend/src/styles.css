@@ -292,7 +292,17 @@ strong { font-weight: 600; }
 .lead { color: var(--label-2); font-size: var(--text-body); line-height: var(--leading-relaxed); max-width: 40ch; text-wrap: pretty; }
 
 /* ---------- library: upload + list ---------- */
-.dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 200px; padding: 28px 20px; border-radius: var(--radius-xl); cursor: pointer; text-align: center; transition: background 0.15s var(--ease-out); }
+/* The home page fits the screen: the page itself never scrolls, only a long document list does. */
+@media (min-height: 560px) {
+  .app:has(.page-home) { height: 100vh; height: 100dvh; overflow: hidden; }
+  .main:has(.page-home) { display: flex; flex-direction: column; min-height: 0; padding-bottom: 8px; }
+  .page-home { flex: 1; min-height: 0; width: 100%; gap: 20px; }
+  .page-home .hero { padding-top: 24px; }
+  .library-section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .library-section .doc-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .app:has(.page-home) .footer { padding: 12px 24px; }
+}
+.dropzone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 128px; padding: 20px; border-radius: var(--radius-xl); cursor: pointer; text-align: center; transition: background 0.15s var(--ease-out); }
 .dropzone:hover, .dropzone-active { background: color-mix(in srgb, var(--glass-thick) 80%, var(--accent-soft)); }
 .dropzone-icon { flex-shrink: 0; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
 .dropzone-text { font-size: var(--text-footnote); color: var(--label-2); }

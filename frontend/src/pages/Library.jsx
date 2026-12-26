@@ -61,7 +61,7 @@ export default function Library({ demo, maxMb }) {
   }
 
   return (
-    <div className="page">
+    <div className="page page-home">
       <section className="hero">
         <h1>
           <span>Ask your PDFs.</span> <span>Get the linked pages too.</span>
@@ -102,7 +102,7 @@ export default function Library({ demo, maxMb }) {
 
       {error && <p className="error" role="alert">{error}</p>}
 
-      <section>
+      <section className="library-section">
         <div className="library-head">
           <h2 className="section-title">
             {docs?.length ? `Your ${docs.length} ${docs.length === 1 ? "document" : "documents"}` : "Your documents"}
